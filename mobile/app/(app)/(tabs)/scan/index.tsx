@@ -58,17 +58,19 @@ function RoleSheet({ visible, onClose }: { visible: boolean; onClose: () => void
 /** Trang web, khách chưa đăng nhập: số lượt quét thử còn lại + nút Đăng nhập (thay lời chào tài khoản). */
 function GuestHeader({ remaining, limit }: { remaining: number; limit: number }) {
   const left = Math.max(0, remaining);
+  // Điện thoại (< 480 px): bỏ biểu tượng tròn để cột chữ đủ rộng — trước đây “Còn 5/5 lượt” bị cắt thành “Còn 5/…”.
+  const narrow = useWindowDimensions().width < 480;
   return (
     <View style={styles.greeting} testID="guest-banner">
-      <View style={styles.avatar}><ScanLine size={28} color={colors.primary} strokeWidth={1.9} /></View>
+      {narrow ? null : <View style={styles.avatar}><ScanLine size={28} color={colors.primary} strokeWidth={1.9} /></View>}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[T.body, { fontSize: 16, color: colors.navy }]}>Quét thử không cần đăng nhập</Text>
-        <Text style={styles.name} numberOfLines={1} testID="guest-remaining">
+        <Text style={[T.body, { fontSize: narrow ? 14 : 16, color: colors.navy }]}>Quét thử không cần đăng nhập</Text>
+        <Text style={[styles.name, narrow && { fontSize: 21, lineHeight: 26 }]} numberOfLines={2} testID="guest-remaining">
           {left > 0 ? `Còn ${left}/${limit} lượt` : "Đã hết lượt quét thử"}
         </Text>
-        <Text style={[T.small, { fontSize: 13 }]}>Đăng nhập để quét không giới hạn, lưu lịch sử và xem tủ thuốc.</Text>
+        <Text style={[T.small, { fontSize: narrow ? 12.5 : 13 }]}>Đăng nhập để quét không giới hạn, lưu lịch sử và xem tủ thuốc.</Text>
       </View>
-      <Button title="Đăng nhập" icon={LogIn} variant="secondary" style={{ minHeight: 44, paddingHorizontal: 14 }}
+      <Button title="Đăng nhập" icon={LogIn} variant="secondary" style={{ minHeight: narrow ? 40 : 44, paddingHorizontal: narrow ? 12 : 14 }}
         onPress={() => router.push("/login")} testID="guest-login" />
     </View>
   );
